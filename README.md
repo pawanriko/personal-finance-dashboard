@@ -212,7 +212,7 @@ Base: `/api/`. All endpoints require an authenticated session (except
 ## Status
 
 - ✅ Milestone 1: project scaffold, data model, migrations, Docker setup
-- ✅ Milestone 2: full DRF API + 50-test suite (all passing)
+- ✅ Milestone 2: full DRF API + 57-test suite (all passing)
 - ✅ Milestone 3: React frontend — all blueprint screens wired to the API,
   session auth + CSRF, dark/light mode, CSV import with mapping + preview
 - ✅ Milestone 4: deploy-ready — gunicorn + WhiteNoise + dj-database-url,
