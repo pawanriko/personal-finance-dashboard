@@ -1,7 +1,37 @@
-# Personal Finance Dashboard
+<h1 align="center">₹ Personal Finance Dashboard</h1>
+
+<p align="center"><b>Know where every rupee goes</b> — manual & CSV transactions, budgets, goals and reports.</p>
+
+<p align="center">
+  <a href="https://personal-finance-dashboard-who1.onrender.com"><img src="https://img.shields.io/badge/Live%20Demo-2ea44f?style=for-the-badge&logo=render&logoColor=white" alt="Live Demo"></a>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django">
+  <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License"></a>
+</p>
+
+<img src="screenshots/live.jpg" alt="Personal Finance Dashboard live login screen" width="100%" />
 
 A personal finance dashboard: manual transaction entry, CSV import,
 budgets, goals, and reports. Django + DRF backend, React frontend.
+
+## Try it live
+
+<table>
+  <tr>
+    <td valign="top">
+
+**🌐 Live:** [personal-finance-dashboard-who1.onrender.com](https://personal-finance-dashboard-who1.onrender.com) — create a free account or sign in with Google/GitHub to use it.
+
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/qr-live.png" alt="QR code to open the Personal Finance Dashboard live demo" width="150" /><br/>
+      <sub><b>Scan to open<br/>on your phone</b></sub>
+    </td>
+  </tr>
+</table>
 
 Spec: `your_files/personal-finance-dashboard/blueprint.md` (the blueprint
 is authoritative for features and behaviour).
