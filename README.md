@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License"></a>
 </p>
 
-<img src="screenshots/live.jpg" alt="Personal Finance Dashboard live login screen" width="100%" />
+<img src="screenshots/live.jpg" alt="Personal Finance Dashboard — dashboard with accounts, income, expenses and net cash flow" width="100%" />
 
 A personal finance dashboard: manual transaction entry, CSV import,
 budgets, goals, and reports. Django + DRF backend, React frontend.
