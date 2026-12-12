@@ -18,6 +18,14 @@
   <a href="https://personal-finance-dashboard-who1.onrender.com">Live demo</a> · <a href="#quick-start-local">Quick start</a> · <a href="#api-reference">API reference</a> · MIT
 </p>
 
+<p align="center">
+  <img src=".github/images/animated-header.svg" alt="Personal Finance animated banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src=".github/images/typing.svg" alt="Personal Finance rotating taglines" width="620" />
+</p>
+
 <img src="screenshots/live.jpg" alt="Personal Finance Dashboard — dashboard with accounts, income, expenses and net cash flow" width="100%" />
 
 <table>
@@ -78,6 +86,15 @@ is authoritative for features and behaviour).
 </p>
 
 ## Stack
+<p align="center">
+  <img src=".github/images/workflow.svg" alt="Personal Finance animated workflow diagram" width="100%" />
+</p>
+
+<p align="center">
+  <img src=".github/images/demo.svg" alt="Personal Finance animated product demo" width="720" />
+</p>
+
+
 
 - Python 3.12, Django 5.2, Django REST Framework 3.16
 - React 19 + TypeScript + Vite, React Router, TanStack Query, Recharts,
