@@ -10,9 +10,41 @@
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License"></a>
+  <a href="https://github.com/pawanriko/personal-finance-dashboard/stargazers"><img src="https://img.shields.io/github/stars/pawanriko/personal-finance-dashboard?style=for-the-badge" alt="Stars"></a>
+  <a href="https://github.com/pawanriko/personal-finance-dashboard/forks"><img src="https://img.shields.io/github/forks/pawanriko/personal-finance-dashboard?style=for-the-badge" alt="Forks"></a>
+</p>
+
+<p align="center">
+  <a href="https://personal-finance-dashboard-who1.onrender.com">Live demo</a> · <a href="#quick-start-local">Quick start</a> · <a href="#api-reference">API reference</a> · MIT
 </p>
 
 <img src="screenshots/live.jpg" alt="Personal Finance Dashboard — dashboard with accounts, income, expenses and net cash flow" width="100%" />
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>💸 Transactions</b><br/><sub>Manual entry plus CSV import with auto column mapping, per-row errors and duplicate flags.</sub></td>
+    <td width="33%" valign="top"><b>🎯 Budgets & goals</b><br/><sub>Category budgets with progress, savings goals and contributions tracked against targets.</sub></td>
+    <td width="33%" valign="top"><b>📊 Reports</b><br/><sub>Income, expenses, net cash flow and spending by category — with previous-period comparison and CSV export.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>🏦 Accounts</b><br/><sub>Total balance across accounts with income/expenses/net for any month range.</sub></td>
+    <td valign="top"><b>🔐 Auth</b><br/><sub>Session auth + CSRF, with optional Google/GitHub sign-in via django-allauth.</sub></td>
+    <td valign="top"><b>🌗 Dark / light</b><br/><sub>Both modes built in; runs on SQLite locally and Neon Postgres in production ($0/month free tier).</sub></td>
+  </tr>
+</table>
+
+## Quick start
+
+```bash
+# terminal 1 — backend (API on :8000)
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python manage.py migrate && .venv/bin/python manage.py createsuperuser && .venv/bin/python manage.py runserver
+
+# terminal 2 — frontend (Vite proxies /api to the backend)
+cd frontend && npm install && npm run dev
+```
+
+Details (including Docker Compose) in [Quick start (local)](#quick-start-local).
 
 A personal finance dashboard: manual transaction entry, CSV import,
 budgets, goals, and reports. Django + DRF backend, React frontend.
@@ -35,6 +67,20 @@ budgets, goals, and reports. Django + DRF backend, React frontend.
 
 Spec: `your_files/personal-finance-dashboard/blueprint.md` (the blueprint
 is authoritative for features and behaviour).
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    SPA[React SPA<br/>dashboard · transactions · reports charts]
+    API[Django + DRF API<br/>session auth + CSRF]
+    DB[(Postgres in production<br/>SQLite locally)]
+    CSV[CSV import<br/>preview → confirm]
+    SPA -->|JSON + session cookie| API
+    API --> DB
+    CSV --> API
+    API -->|aggregates ?start&end| SPA
+```
 
 ## Stack
 
@@ -147,6 +193,9 @@ it would burn the 750 free instance-hours/month and push Neon past its
 re-import if needed. Neon Free has no automated backups; take a
 `pg_dump` regularly.
 
+<details>
+<summary><strong>Design decisions, data model, project layout & API reference</strong></summary>
+
 ## Design decisions (from the blueprint)
 
 **Amount convention.** Money is stored as `Decimal` (12 digits, 2 decimal
@@ -238,6 +287,8 @@ Base: `/api/`. All endpoints require an authenticated session (except
 | `POST /api/csv-imports/{id}/confirm/` | Import valid selected rows (`selected: [row numbers]`, optional) |
 | `GET /api/dashboard/?start&end` | Balances, income/expenses/net, previous-period comparison, spending by category, monthly series, recent transactions, budget progress |
 | `GET /api/reports/?start&end` · `GET /api/reports/export/` | Same aggregates as JSON · report as CSV |
+
+</details>
 
 ## Status
 
