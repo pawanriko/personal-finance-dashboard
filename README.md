@@ -70,17 +70,12 @@ is authoritative for features and behaviour).
 
 ## How it fits together
 
-```mermaid
-flowchart LR
-    SPA[React SPA<br/>dashboard · transactions · reports charts]
-    API[Django + DRF API<br/>session auth + CSRF]
-    DB[(Postgres in production<br/>SQLite locally)]
-    CSV[CSV import<br/>preview → confirm]
-    SPA -->|JSON + session cookie| API
-    API --> DB
-    CSV --> API
-    API -->|aggregates ?start&end| SPA
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/images/architecture-dark.svg" />
+    <img src=".github/images/architecture-light.svg" alt="Personal Finance Dashboard architecture: the React SPA (dashboard, CSV import, budgets and goals) talks JSON with a session cookie to the Django + DRF API, which stores data in Postgres in production or SQLite locally and returns aggregates for the charts" width="880" />
+  </picture>
+</p>
 
 ## Stack
 
