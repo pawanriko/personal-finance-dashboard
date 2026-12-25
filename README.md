@@ -139,8 +139,8 @@ All secrets come from environment variables (see `.env.example`):
 
 | Variable | Meaning |
 | --- | --- |
-| `DJANGO_SECRET_KEY` | Required in production; dev fallback is insecure |
-| `DJANGO_DEBUG` | `true` by default locally |
+| `DJANGO_SECRET_KEY` | Required unless `DJANGO_DEBUG=true` (dev-only insecure fallback); `django-insecure-` keys are rejected in production |
+| `DJANGO_DEBUG` | `false` by default (fail closed); set `true` explicitly for local dev |
 | `DATABASE_URL` | `postgres://user:pass@host:port/db` — empty means local SQLite |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | Origins allowed to POST (default: Vite dev server on :5173) |
 | `CSV_UPLOAD_MAX_BYTES` | Max CSV upload size (default 5 MB) |
@@ -305,7 +305,7 @@ Base: `/api/`. All endpoints require an authenticated session (except
 ## Status
 
 - ✅ Milestone 1: project scaffold, data model, migrations, Docker setup
-- ✅ Milestone 2: full DRF API + 57-test suite (all passing)
+- ✅ Milestone 2: full DRF API + 71-test suite (all passing)
 - ✅ Milestone 3: React frontend — all blueprint screens wired to the API,
   session auth + CSRF, dark/light mode, CSV import with mapping + preview
 - ✅ Milestone 4: deploy-ready — gunicorn + WhiteNoise + dj-database-url,

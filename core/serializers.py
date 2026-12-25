@@ -5,6 +5,7 @@ the requesting user.
 """
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -402,6 +403,23 @@ class RegisterSerializer(serializers.Serializer):
                 "Log in, or reset your password."
             )
         return value
+
+    def validate(self, attrs):
+        # Enforce AUTH_PASSWORD_VALIDATORS (common/numeric/similarity/
+        # length), not just the field's min_length. The unsaved
+        # candidate lets the similarity validator compare against
+        # the username/email being registered.
+        candidate = User(
+            username=attrs.get("username", ""),
+            email=attrs.get("email", ""),
+        )
+        try:
+            validate_password(attrs["password"], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(
+                {"password": list(exc.messages)}
+            )
+        return attrs
 
     def create(self, validated_data):
         return User.objects.create_user(

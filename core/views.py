@@ -22,7 +22,12 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import permissions, status, viewsets
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.decorators import (
+    action,
+    api_view,
+    permission_classes,
+    throttle_classes,
+)
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -55,6 +60,13 @@ from .serializers import (
     UserSerializer,
 )
 from .signals import seed_default_categories
+from .throttling import (
+    CsvImportRateThrottle,
+    LoginRateThrottle,
+    PasswordResetConfirmRateThrottle,
+    PasswordResetRateThrottle,
+    SignupRateThrottle,
+)
 
 User = get_user_model()
 
@@ -294,6 +306,13 @@ class CsvImportViewSet(viewsets.ModelViewSet):
             "account"
         )
 
+    def get_throttles(self):
+        # Upload parsing + row import are the expensive writes; cap
+        # them per user. Reads keep the general API throttle.
+        if self.action in ("create", "confirm"):
+            return [CsvImportRateThrottle()]
+        return super().get_throttles()
+
     def create(self, request, *args, **kwargs):
         """Upload a CSV -> parse it -> return the preview (rows with
         per-row errors and duplicate flags). Nothing is imported yet."""
@@ -489,6 +508,7 @@ def csrf_view(request):
 
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
+@throttle_classes([SignupRateThrottle])
 def register_view(request):
     serializer = RegisterSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -499,6 +519,7 @@ def register_view(request):
 
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
+@throttle_classes([LoginRateThrottle])
 def login_view(request):
     serializer = LoginSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -524,6 +545,7 @@ def login_view(request):
 
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
+@throttle_classes([PasswordResetRateThrottle])
 def password_reset_request_view(request):
     """Email a password-reset link. The response is identical whether
     or not the email has an account, so it cannot probe accounts.
@@ -558,6 +580,7 @@ def password_reset_request_view(request):
 
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
+@throttle_classes([PasswordResetConfirmRateThrottle])
 def password_reset_confirm_view(request):
     uid = request.data.get("uid") or ""
     token = request.data.get("token") or ""

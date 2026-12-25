@@ -14,16 +14,29 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# The fallback below is a dev-only key for running the project locally.
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY", "django-insecure-dev-only-change-me-in-production"
-)
+# Fail closed: DEBUG is off unless explicitly enabled, and the secret
+# key must come from the environment outside local development. The
+# insecure fallback exists only so `DJANGO_DEBUG=true manage.py
+# runserver` works locally with zero setup; production (render.yaml
+# pins DJANGO_DEBUG=false and generates DJANGO_SECRET_KEY) can never
+# silently boot with it.
+DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() in ("1", "true", "yes")
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() in ("1", "true", "yes")
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is not true."
+        )
+    SECRET_KEY = "django-insecure-dev-only-change-me-in-production"
+elif not DEBUG and SECRET_KEY.startswith("django-insecure-"):
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must not be a django-insecure- dev key in production."
+    )
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -138,6 +151,14 @@ STORAGES = {
 # and Secure cookies / is_secure() break.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+# Transport security outside local dev. HSTS starts at one hour with
+# no includeSubDomains/preload so a misconfiguration is recoverable;
+# raise it once HTTPS is proven stable on the production domain.
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_HSTS_SECONDS = 0 if DEBUG else 3600
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -155,6 +176,32 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
+    # Rate limiting (see core/throttling.py). Auth endpoints get tight
+    # per-IP limits mirroring Hivora; the general user/anon limits are
+    # generous ceilings against scraping/abuse that normal frontend
+    # use (a handful of calls per page) never approaches.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.AnonRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "user": "2000/hour",
+        "anon": "1000/hour",
+        "login": "10/min",
+        "signup": "5/min",
+        "password_reset": "5/min",
+        "password_reset_confirm": "10/min",
+        "csv_import": "30/hour",
+    },
+}
+
+# Throttle counters live in the default cache. LocMem is per-process:
+# correct for the single Render Free instance (one gunicorn worker),
+# but counters reset on restart and would not be shared if the
+# service ever scales to multiple instances/workers — move to Redis
+# before scaling out.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
 }
 
 # Session/CSRF cookies: the browser (React) reads the csrftoken cookie and

@@ -11,6 +11,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -37,6 +38,9 @@ class ApiTestCase(TestCase):
     """Base: two users with accounts, ready-to-use API clients."""
 
     def setUp(self):
+        # Throttle counters live in the cache and would otherwise
+        # leak between tests (same client IP / user).
+        cache.clear()
         self.user_a = User.objects.create_user(
             "alice", password="password123", email="alice@example.com"
         )
@@ -83,7 +87,7 @@ class AuthTests(ApiTestCase):
     def test_register_creates_user_profile_and_defaults_and_logs_in(self):
         res = self.anon.post(
             "/api/auth/register/",
-            {"username": "carol", "password": "password123"},
+            {"username": "carol", "password": "correct-horse-battery-42"},
             format="json",
         )
         self.assertEqual(res.status_code, 201)
@@ -978,7 +982,7 @@ class DjangoNativeAuthTests(ApiTestCase):
             {
                 "username": "carol",
                 "email": "ALICE@example.com",
-                "password": "password123",
+                "password": "correct-horse-battery-42",
             },
             format="json",
         )
