@@ -113,11 +113,13 @@ class Account(models.Model):
         max_length=20, choices=Type.choices, default=Type.CHECKING
     )
     currency = models.CharField(max_length=3, default="INR")
+    # No MinValueValidator here: a credit card may open negative (the
+    # amount already owed). Account.clean() enforces that every other
+    # account type still opens at zero or above (see migration 0003).
     opening_balance = models.DecimalField(
         max_digits=MONEY_MAX_DIGITS,
         decimal_places=MONEY_DECIMAL_PLACES,
         default=ZERO,
-        validators=[MinValueValidator(ZERO)],
     )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -133,6 +135,22 @@ class Account(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.currency})"
+
+    def clean(self):
+        super().clean()
+        if (
+            self.opening_balance is not None
+            and self.opening_balance < ZERO
+            and self.type != self.Type.CREDIT_CARD
+        ):
+            raise ValidationError(
+                {
+                    "opening_balance": (
+                        "Only a credit card may open with a negative "
+                        "balance (the amount already owed)."
+                    )
+                }
+            )
 
     def balance(self):
         """Current balance, computed from the ledger (never stored).
